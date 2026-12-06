@@ -3,10 +3,12 @@ package edu.towson.cosc442.halls7800.engine;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.gen.FixedFloorSource;
 import edu.towson.cosc442.halls7800.world.Direction;
 import edu.towson.cosc442.halls7800.world.Position;
 import edu.towson.cosc442.halls7800.world.Terrain;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +46,16 @@ class GameSessionTest {
 
         assertEquals(Terrain.DOOR_OPEN, game.floor().terrainAt(new Position(3, 1)));
         assertEquals(new Position(2, 1), game.player().position());
+    }
+
+    @Test
+    void stunnedActionIsRecordedForReplay() {
+        game.player().effects().apply(EffectType.STUNNED, 2, 1);
+        WaitCommand command = new WaitCommand();
+
+        CommandResult result = game.submit(command);
+
+        assertTrue(result.performed());
+        assertEquals(List.of(command.encode()), game.recording());
     }
 }
