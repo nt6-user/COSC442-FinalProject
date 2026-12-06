@@ -2,14 +2,17 @@ package edu.towson.cosc442.halls7800.quest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import edu.towson.cosc442.halls7800.entity.Player;
+import edu.towson.cosc442.halls7800.item.Armor;
 import edu.towson.cosc442.halls7800.item.Identification;
 import edu.towson.cosc442.halls7800.item.Item;
 import edu.towson.cosc442.halls7800.item.ItemGenerator;
 import edu.towson.cosc442.halls7800.util.SplitMixRng;
 import edu.towson.cosc442.halls7800.world.Position;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ShopTest {
@@ -63,6 +66,38 @@ class ShopTest {
         assertEquals(0, player.gold());
         assertTrue(player.inventory().items().isEmpty());
         assertTrue(shop.stock().contains(item));
+    }
+
+    @Test
+    void fullPackRejectsArmorPurchaseWithoutConsumingGoldOrStock() {
+        Shop shop = newShop();
+        Player player = newPlayer();
+        Identification identification = new Identification(new SplitMixRng(67890L));
+        for (int slot = 0; slot < player.inventory().capacity(); slot++) {
+            assertTrue(player.inventory().add(new Armor(Armor.Kind.LEATHER, 0, true)));
+        }
+
+        int armorIndex = -1;
+        Armor armor = null;
+        for (int index = 0; index < shop.stock().size(); index++) {
+            if (shop.stock().get(index) instanceof Armor stockedArmor) {
+                armorIndex = index;
+                armor = stockedArmor;
+                break;
+            }
+        }
+        assertNotNull(armor, "shop should stock armor");
+
+        int goldBefore = Shop.buyPrice(armor) + 5;
+        player.addGold(goldBefore);
+        List<Item> inventoryBefore = List.copyOf(player.inventory().items());
+
+        String message = shop.buy(armorIndex, player, identification);
+
+        assertTrue(message.contains("pack's full"));
+        assertEquals(goldBefore, player.gold());
+        assertEquals(inventoryBefore, player.inventory().items());
+        assertTrue(shop.stock().contains(armor));
     }
 
     private static Shop newShop() {
