@@ -6,9 +6,6 @@ ArchUnit was added as a test-only dependency to express architecture constraints
 automated tests. It was chosen to protect the separation between the game's rules and
 its JavaFX user interface, which the project README documents.
 
-jqwik was considered but not adopted after reviewing its maintainers' notice discouraging
-use by AI coding agents.
-
 ## Architecture rule
 
 `ArchitectureTest` checks that the `engine`, `world`, `gen`, `entity`, `combat`, `effect`,
@@ -17,10 +14,10 @@ The test excludes test classes from the analysis.
 
 ## Verification
 
-- `.\mvnw.cmd -B test` passed before the architecture test was added (14 existing tests).
+- `.\mvnw.cmd -B test` passed after the architecture test was added (15 tests, 0 failures).
 - `.\mvnw.cmd -B test -Dtest=ArchitectureTest` passed (1 ArchUnit test).
-- The full test suite and `.\mvnw.cmd -B clean verify` have not yet been run after adding
-  the architecture test.
+- `.\mvnw.cmd -B clean verify` passed after the architecture test was added; both JaCoCo
+  coverage gates were met.
 
 ## Scope and remaining work
 
