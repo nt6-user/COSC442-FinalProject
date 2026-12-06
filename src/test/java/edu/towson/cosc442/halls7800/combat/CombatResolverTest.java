@@ -1,8 +1,10 @@
 package edu.towson.cosc442.halls7800.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import edu.towson.cosc442.halls7800.effect.EffectType;
 import edu.towson.cosc442.halls7800.entity.Monster;
 import edu.towson.cosc442.halls7800.entity.MonsterType;
 import edu.towson.cosc442.halls7800.entity.Player;
@@ -25,5 +27,20 @@ class CombatResolverTest {
         assertTrue(result.hit());
         assertEquals(3, result.damage());
         assertEquals(MonsterType.OFF_BY_ONE_GOBLIN.maxHp() - 3, goblin.hp());
+    }
+
+    @Test
+    void fullyAbsorbedHitDoesNotInflictPoison() {
+        Player victim = new Player("Tester", new Position(1, 1));
+        victim.effects().apply(EffectType.SHIELDED, 5, 3);
+        Monster attacker = new Monster(MonsterType.LINKED_LIST_CENTIPEDE, new Position(2, 1), false);
+        AttackProfile poisonBite = new AttackProfile(100, 3, 3, DamageType.PHYSICAL, 0,
+                EffectType.POISONED, 100, 4, 2, "bite");
+
+        AttackResult result = CombatResolver.resolve(attacker, victim, poisonBite, new ScriptedRng(0, 0, 0, 0));
+
+        assertEquals(0, result.damage());
+        assertEquals(3, result.absorbed());
+        assertFalse(victim.effects().has(EffectType.POISONED));
     }
 }
