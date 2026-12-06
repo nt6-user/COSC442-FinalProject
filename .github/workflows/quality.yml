@@ -3,9 +3,13 @@ name: Quality
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
 
     steps:
@@ -19,7 +23,30 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build and run the tests
-        run: ./mvnw -B clean test
+      - name: Clean, compile, test, and enforce coverage
+        run: ./mvnw -B clean verify
 
-      # Additional steps can be added here.
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+
+      - name: Upload JaCoCo coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: target/site/jacoco/
+
+      - name: Generate SpotBugs report
+        if: always()
+        run: ./mvnw -B compile spotbugs:spotbugs
+
+      - name: Upload SpotBugs report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotbugs-report
+          path: target/spotbugsXml.xml
