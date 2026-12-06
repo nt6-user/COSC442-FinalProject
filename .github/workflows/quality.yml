@@ -24,7 +24,7 @@ jobs:
           cache: maven
 
       - name: Clean, compile, test, and enforce coverage
-        run: ./mvnw -B clean verify
+        run: bash ./mvnw -B clean verify
 
       - name: Upload test reports
         if: always()
@@ -42,7 +42,7 @@ jobs:
 
       - name: Generate SpotBugs report
         if: always()
-        run: ./mvnw -B compile spotbugs:spotbugs
+        run: bash ./mvnw -B compile spotbugs:spotbugs
 
       - name: Upload SpotBugs report
         if: always()
