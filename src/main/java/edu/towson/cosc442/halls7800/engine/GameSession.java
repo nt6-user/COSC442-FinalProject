@@ -120,6 +120,9 @@ public class GameSession {
         scheduleMonstersOnCurrentFloor();
         refreshVisibility();
         message(floorSource.welcomeMessage());
+        if (player.name().equalsIgnoreCase("Bug Hunter")) {
+            message("A brass beetle salutes you: \"Happy hunting!\"");
+        }
     }
 
     /**

@@ -58,4 +58,15 @@ class GameSessionTest {
         assertTrue(result.performed());
         assertEquals(List.of(command.encode()), game.recording());
     }
+
+    @Test
+    void bugHunterNameTriggersTheHiddenGreeting() {
+        GameSession easterEggGame = new GameSession(1L,
+                new FixedFloorSource().add("Hub", "#####", "#@..#", "#####"),
+                "Bug Hunter");
+
+        assertEquals("A brass beetle salutes you: \"Happy hunting!\"",
+                easterEggGame.messages().lastText());
+        assertEquals(0, easterEggGame.turn());
+    }
 }
