@@ -28,9 +28,3 @@ This only adds a message; it does not change turns, game state, or seeded random
 - `.\mvnw.cmd -B clean verify` passed on 2026-12-06: 35 tests, zero failures, errors,
   or skips; JaCoCo coverage checks passed.
 
-## GitHub issue follow-up
-
-No Task 7 issue was found, and the GitHub tools available in this session support
-reading issues but not creating or commenting on them. Create issue records for the
-throwable-potion feature and the Easter egg, then add the resulting issue references and
-commit IDs here to complete external traceability.
